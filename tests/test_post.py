@@ -10,17 +10,17 @@ def future_expiry():
         datetime.now(timezone.utc) + timedelta(days=1)
     ).isoformat()
 
-def get_token(client):
+def get_token(client, user=USER):
     registered = client.post(
         "/auth/register",
-        json=USER
+        json=user
     )
     assert registered.status_code == 201
     login = client.post(
         "/auth/login",
         json={
-            "email": USER["email"],
-            "password": USER["password"]
+            "email": user["email"],
+            "password": user["password"]
         }
     )
     assert login.status_code == 200

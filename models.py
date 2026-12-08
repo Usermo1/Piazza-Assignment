@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Table, UniqueConstraint
-
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Table, UniqueConstraint, CheckConstraint
+from sqlalchemy.orm import relationship
 from database import Base
 
 class User(Base):
@@ -12,6 +12,10 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
 
     hashed_password = Column(String, nullable=False)
+
+    reactions = relationship("Reaction", back_populates = "user")
+
+    comments = relationship("Comment", back_populates = "user")
 
 posts_topics = Table(
     "posts_topics",
@@ -35,6 +39,10 @@ class Post(Base):
 
     expires_at = Column(DateTime, nullable=False)
 
+    reactions = relationship("Reaction", back_populates="post")
+
+    comments = relationship("Comment", back_populates="post")
+
 class Topic(Base):
     __tablename__ = "topics"
 
@@ -55,7 +63,15 @@ class Reaction(Base):
 
     __table_args__ = (
         UniqueConstraint("post_id", "user_id"),
+        CheckConstraint(
+            "reaction IN ('like', 'dislike')",
+            name="check_valid_reaction"
+        ),
     )
+
+    post = relationship("Post", back_populates="reactions")
+
+    user = relationship("User", back_populates="reactions")
 
 class Comment(Base):
     __tablename__ = "comments"
@@ -69,3 +85,7 @@ class Comment(Base):
     body = Column(String, nullable=False)
 
     created_at = Column(DateTime, nullable=False)
+
+    post = relationship("Post", back_populates = "comments")
+
+    user = relationship("User", back_populates = "comments")

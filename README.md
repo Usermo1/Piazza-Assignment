@@ -1,12 +1,16 @@
 Blog API
 
-A simple blog API, it currently uses FastAPI, SQLAlchemy, and SQLite. Future development will add new features to meet the assignment requirements.
-    Dependencies: fastapi==0.141.1, uvicorn==0.52.4, sqlalchemy==2.0.55, email-validator==2.3.0
-    
+A simple blog API, it currently uses FastAPI, SQLAlchemy, and SQLite. The application supports user registration, authentication, post creation, topics, reactions, and comments.
+    Dependencies:
+        fastapi==0.141.1
+        uvicorn==0.52.4
+        sqlalchemy==2.0.55
+        email-validator==2.3.0
+
     Setup:
         Create a virtual environment: 
             python -m venv .venv
-            .venv\Scripts\Activate.ps1
+            .\venv\Scripts\Activate.ps1
 
         Install requirements:
             python -m pip install -r requirements.txt
@@ -20,6 +24,16 @@ A simple blog API, it currently uses FastAPI, SQLAlchemy, and SQLite. Future dev
         Run the app:
             uvicorn main:app --reload
         
+        Stop the application using Ctrl+C
+
+        Run the seed script to populate the topics:
+            python seed.py
+
+        This populates the topics: Politics, Health, Sport, Tech
+
+        The restart the application:
+            uvicorn main:app --reload
+
     Testing:
         Open the endpoint browser:
             http://127.0.0.1:8000/docs
