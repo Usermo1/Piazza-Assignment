@@ -1,4 +1,6 @@
-from security import hash_password, verify_password
+from security import hash_password, verify_password, SECRET_KEY, ALGORITHM
+from datetime import datetime, timedelta, timezone
+import jwt
 
 USER = {
     "username": "student",
@@ -98,3 +100,40 @@ def test_invalid_registration(client):
         }
     )
     assert response.status_code == 422
+
+def test_without_username(client):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "olga@example.com",
+            "password": "string123"
+        }
+    )
+    assert response.status_code == 201
+    assert response.json()["username"] == "olga"
+    assert response.json()["email"] == "olga@example.com"
+
+def test_invalid_token(client):
+    response = client.get(
+        "/posts/",
+        headers={
+            "Authorization": "Bearer invalid-token"
+        }
+    )
+    assert response.status_code == 401
+
+def test_expired_token(client):
+    registered = client.post("/auth/register", json=USER)
+    assert registered.status_code == 201
+    expire = datetime.now(timezone.utc) - timedelta(minutes=1)
+    token = jwt.encode(
+        {"sub": USER["email"], "exp": expire},
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
+    response = client.get(
+        "/posts/",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid token"

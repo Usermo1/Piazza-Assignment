@@ -1,9 +1,9 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from datetime import datetime
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from datetime import datetime, timezone
 from typing import Literal
 
 class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=50)
+    username: str | None = Field(default=None, min_length=3, max_length=50)
     email: EmailStr
     password: str = Field(min_length=6)
 
@@ -26,10 +26,10 @@ class PostCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1)
     expires_at: datetime
-    topic_ids: list[int] = Field(min_length=1)
+    topics: list[Literal["Politics", "Health", "Sport", "Tech"]] = Field(min_length=1)
 
 class ReactionCreate(BaseModel):
-    reaction: Literal["like", "dislike"]
+    value: Literal["like", "dislike"]
 
 class ReactionResponse(BaseModel):
     likes: int
@@ -67,6 +67,7 @@ class PostPublic(BaseModel):
     body: str = Field(min_length=1)
     created_at: datetime
     expires_at: datetime
+    status: Literal["Live", "Expired"]
     topics: list[TopicPublic]
     reactions: ReactionCounts
     comments: list[CommentPublic]

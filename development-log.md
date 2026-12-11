@@ -185,3 +185,59 @@ Issues encountered:
 
     Also, during expiry testing, I stepped away from testing for a while and then recieved a 401 unauthorised response because the JWT access token had expired, after logging in again, I retested and obtained 409 Conflict which was the expected result.
 
+Milestone 5(11/12/2026): Final application and automated testing 
+    Work completed
+    Added the follwoing functionality to meet the requirements:
+        Ranking logic
+        Most active ranking
+        Tie-breaking logic
+        Post filtering
+        Authentication
+        Topic validation
+        Reaction requests
+        Timestamp handling
+        Whitespace validation
+Testing at this stage
+    Manual testing using the Swagger interface at http://127.0.0.1:8000/docs. This involved testing:
+    Post creation:
+        Creating a post with multiple topics, invalid topics, duplicat topics, no topics, incorrect topic case
+    Post retrieval:
+        Retrieving a post with a valid token, invalid authentication
+        Retrieve all posts
+        Retrieve expired posts
+    Reactions:
+        Switching reactions
+        Repeating reactions
+    Most active posts:
+        Access ranking endpoint without authentication
+        Request ranking for invalid topics
+        Retrieve ranking for posts with no reactions
+        Confirm likes and dislikes count towards ranking whilst excluding comments
+    Automated tests were also ran using:
+        python -m pytest -q
+        This again returned 32 passed, the automated tests include:
+            Authentication - Invalid JWT token, registering without a username
+            Post creations, retrieval, invalid topics, and expiry validation
+            TC01-TC20 scenarios - all in one test for brevity and simplicity -  this was also due to time restraints
+            Repeated and switching reactions
+            Validation for whitespace and empty comments
+            Testing before, exactly at and after the expiry timestamp
+            Ranking multiple topics, empty results, exclusion of comments and expired posts, and tie-breaking
+            Unit testing for expiry, reactions, and ranking functions
+            Database persistence
+        The test suite returned: 32 passed, 1 warning
+
+New methods implemented:
+    I used tmp_path to create isolated temporary SQLite databases for testing purposes
+    I also learnt about and used monkeypatch to simulate expiration times without needing to wait for posts to expire
+    I also used TestClient to test API endpoints1y644w4r without needing to run Uvicorn
+
+Issues encountered:
+    During testing I once again ran into issues when I failed to save the file I was working on before attempting to run the tests. This resulted in a number of errors. However, having had this issue before, I was able to quickly identify the cause.
+
+    I used AI to find the best method to implement the expiry clock without waiting for posts to expire which suggested using monkeypatch. After understanding the implementation, I had to use chatgpt to debug my implementation which was not working as expected. It suggested chnages to how I was implementing it, which I then changed.
+    
+    I also ran into an issue with items being downloaded each time I attempted to run the test suite, this turned out to be due to switching devices and opening the folder on Onedrive.
+
+    When writing the tests, I used AI to help with conceptualising how to implement some of the required tests specifically around testing posts before, on, and just afer expiry. I also used it for debugging with indentation, references, and naming issues covered when attempting to write code for testing methods that went beyond what was taught in the classes.
+    

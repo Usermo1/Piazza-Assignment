@@ -14,9 +14,16 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
     if existing_user is not None:
         raise HTTPException(status_code=409, detail="Email already registered")
-    
+
+    username = user.username
+    if username is None:
+        username = user.email.split("@")[0][:50]
+
+        if len(username) < 3:
+            username = "user_" + username
+
     db_user = models.User(
-        username=user.username,
+        username=username,
         email=user.email,
         hashed_password=hash_password(user.password)
     )
