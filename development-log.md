@@ -187,7 +187,7 @@ Issues encountered:
 
 Milestone 5(11/12/2026): Final application and automated testing 
     Work completed
-    Added the follwoing functionality to meet the requirements:
+    Added the following functionality to meet the requirements:
         Ranking logic
         Most active ranking
         Tie-breaking logic
@@ -240,4 +240,40 @@ Issues encountered:
     I also ran into an issue with items being downloaded each time I attempted to run the test suite, this turned out to be due to switching devices and opening the folder on Onedrive.
 
     When writing the tests, I used AI to help with conceptualising how to implement some of the required tests specifically around testing posts before, on, and just afer expiry. I also used it for debugging with indentation, references, and naming issues covered when attempting to write code for testing methods that went beyond what was taught in the classes.
+
+Milestone 6(11/12/2026): Final application and automated testing 
+    Work completed
+        Docker containerisation
+        Persistent storage
+        Docker Hub publication
+        GCP Deployment - I used the VM created in Lab 5 for simplicity
+Testing at this stage
+    Automated tests were ran after the updating the devlopment branch as it initially returned 16 passd:
+        python -m pytest -q
+        This again returned 32 passed, the automated tests include:
+            Authentication - Invalid JWT token, registering without a username
+            Post creations, retrieval, invalid topics, and expiry validation
+            TC01-TC20 scenarios - all in one test for brevity and simplicity -  this was also due to time restraints
+            Repeated and switching reactions
+            Validation for whitespace and empty comments
+            Testing before, exactly at and after the expiry timestamp
+            Ranking multiple topics, empty results, exclusion of comments and expired posts, and tie-breaking
+            Unit testing for expiry, reactions, and ranking functions
+            Database persistence
+        The test suite returned: 32 passed, 1 warning
+    Manual testing using the Swagger interface from Docker and GCP. This involved testing:
+    GET/Health
+    User signup
+    User login
+    Post creation
+    Post retrieval
+    Persistence:
+    The Docker container was stopped and removed whilst retaining the named Docker volume. The container was then recreated, and the user then logged in and authenticated with the existing credentials and the post retrieved.
+
+
+Issues encountered:
+    I initially created the commit 6 Git branch from an outdated version of main. I only realised this when i attempted to run the automated tests again and only got 16 passed, despite knowing that the last commit had 32 tests. This was because the Commit 5 had not been merged to main, so I merged it and updated the local main branch. Rerunning pytest returned 32 passed.
+
+    Another issue I faced was the initial Docker image build failed as the Dockerfile was empty, once again this was because I had not save the Dockerfile before attempting to build the image. I saved the file in VSCode and repeated the build which completed successfully. This also fixed the fact that I had not saved the .dockerignore file and the image it was attempting to build was unnecessarily large.
+
     

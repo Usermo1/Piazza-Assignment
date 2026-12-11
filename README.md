@@ -52,5 +52,88 @@ A simple blog API, it currently uses FastAPI, SQLAlchemy, and SQLite. The applic
         Automated tests can now be ran using:
             python -m pytest -q
             This should result in 32 passed
+        
+    Docker Containerisation and GCP deployment
+
+    Docker is used to package the Piazza application and the dependencies assosciated with it into a portable image that can be ran on other devices without any issues. Dependencies are installed from the requirements.txt file and the Uvicorn port 8000 is used to run it.
+        Requirements for this:
+            Docker has to be installed and running
+            Deployment environement: Ubuntu 24.04 LTS
+        
+        The build command:
+            sudo docker build -t piazza:1.0 .
+
+        Configuration
+            JWT_SECRET is used for signing and validating authentication tokens and is supplied at runtime
+            DATABASE_PATH is the SQLite database location
+            piazza-data is created to provide persistent storage
+
+        Configuration command:
+            export JWT_SECRET=$(openssl rand -hex 32)
+            sudo docker volume create piazza-data
+
+        To run the Docker container:
+            sudo docker run -d \
+            --name piazza-container \
+            -p 8000:8000 \
+            -v piazza-data:/data \
+            -e DATABASE_PATH=/data/piazza.db \
+            -e JWT_SECRET="$JWT_SECRET" \
+            piazza:1.0
+        
+        Database initialisation command(to populate the four topics):
+            sudo docker exec piazza-container python seed.py
+
+        Endpoint browser:
+            http://localhost:8000/docs
+            Try the GET/health endpoint, this returns 200 OK
+
+        Additionaly, opening:
+            http://localhost:8000/health
+            This will display 200 OK
+
+        The versioned image has been publsihed to Docker Hub to enable deployment without rebuilding the application
+            https://hub.docker.com/r/usermo1/piazza
+            SHA256 digest: sha256:0e275badfd3781ec60df87977ded8e3acf1bcfbe381d5682e8ac44beaee33ba5
+        
+        To download:
+            sudo docker pull usermo1/piazza:1.0
+
+        Google compute engine is used to host the containerised app, I used the lab 5 VM as it was already setup and had Docker installed. The VM was accessed through SSH. The published image on Docker Hub was used.
+
+        Requirements(to reproduce the deployment):
+            Google Cloud project
+            Linux VM with Docker installed
+
+        To download the image(including dependencies) from Docker Hub:
+            sudo docker pull usermo1/piazza:1.0
+        
+        Configuring the deployment:
+            export JWT_SECRET=$(openssl rand -hex 32)
+            sudo docker volume create piazza-data
+        
+        Running the container:
+            sudo docker run -d \
+            --name piazza-container \
+            -p 80:8000 \
+            -v piazza-data:/data \
+            -e DATABASE_PATH=/data/piazza.db \
+            -e JWT_SECRET="$JWT_SECRET" \
+            usermo1/piazza:1.0
+
+        To initialise the database:
+            sudo docker exec piazza-container python seed.py
+
+        Endpoints to access the application:
+            http://<EXTERNAL_IP>/docs
+            http://<EXTERNAL_IP>/health
+            Where External IP is found in Google Compute Engine console
+
+        After testing, to stop the running application:
+            sudo docker stop piazza-container
+        
+        To remove the container
+            sudo docker rm piazza-container	
+        
 
         
