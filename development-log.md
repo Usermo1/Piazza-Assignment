@@ -276,4 +276,25 @@ Issues encountered:
 
     Another issue I faced was the initial Docker image build failed as the Dockerfile was empty, once again this was because I had not save the Dockerfile before attempting to build the image. I saved the file in VSCode and repeated the build which completed successfully. This also fixed the fact that I had not saved the .dockerignore file and the image it was attempting to build was unnecessarily large.
 
+Milestone 7(12/12/2026): Final application and automated testing 
+    Work completed
+        Created a single node Google Kubernetes Engine Standard zonal cluster
+        Created three Kuberenetes manifests
+        Configured a Kubernetes secret for JWT authentication
+        Deployed the Docker Hub image v1.0 and tested for functionality
+        Deleted the application Pod to confirm automatic replacement and database persistence
+        Built and published a second Docker image
+        Updated the KKubernetes Deployment and verified data persistence
+Testing at this stage
+        Testing was ran manually and included:
+            External application access
+            Automatic pod replacement
+            Database persistence after Pod replacement
+            Docker hub publication
+            Kuberenetes version update
+            The test suite was also ran and returned: 32 passed, 1 warning
     
+Issues encountered:
+    When uploading the updated deployment.yaml file to Cloud Shell, the manifest still referenced version 1.0 instead of version 2.0. I used chatpgt to help with debugging this as I couldn't figure out where it was going wrong. It advised me to replace the image reference in cloud shell directly which I did using this command: sed -i 's|usermo1/piazza:1.0|usermo1/piazza:2.0|' ~/piazza/k8s/deployment.yaml which fixed the issue.
+
+    Additionally, at one point during cleanup, the PVC remained in 'Terminating' status rather than being deleted, this was due to the deployment not having successfully been deleted. I was able to delete the deployment with: kubectl delete deployment piazza-deployment. This terminated the application Pod and released its use of PVC which was subsequently removed.

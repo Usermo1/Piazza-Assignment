@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: piazza-deployment
+spec:
+  replicas: 1
+  strategy: 
+    type: Recreate
+  selector:
+    matchLabels:
+      app: piazza
+  template:
+    metadata:
+      labels:
+        app: piazza
+    spec:
+      containers:
+      - name: piazza
+        image: usermo1/piazza:2.0
+        ports: 
+        - containerPort: 8000
+        env:
+        - name: DATABASE_PATH
+          value: "/data/piazza.db"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: piazza-secret
+              key: JWT_SECRET
+        volumeMounts:
+        - name: piazza-storage
+          mountPath: /data
+      volumes:
+      - name: piazza-storage
+        persistentVolumeClaim:
+          claimName: piazza-pvc

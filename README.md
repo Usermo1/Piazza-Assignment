@@ -133,7 +133,47 @@ A simple blog API, it currently uses FastAPI, SQLAlchemy, and SQLite. The applic
             sudo docker stop piazza-container
         
         To remove the container
-            sudo docker rm piazza-container	
-        
+            sudo docker rm piazza-container
 
+    Kubernetes Deployment
+        The application was deployed to Google Kubernetes Engine using a standard zonal cluster. As per requirements, only one instance of the app runs at a time and the recreate strategy is used so Kubernetes terminates the existing Pod before creating its replacement. This does result in a short period of downtime. However, the database is stored seperately from the application container on a Persistent Volume using PVC so that data remains.
+
+        To connect to the GKE Cluster(cluster must already be created):
+            gcloud container clusters get-credentials piazza-cluster --zone europe-west1-b
+            kubectl get nodes
         
+        Create the JWT Secret:
+            export JWT_SECRET=$(openssl rand -hex 32)
+            kubectl create secret generic piazza-secret --from-literal=JWT_SECRET="$JWT_SECRET"
+            unset JWT_SECRET
+
+        Deploy the application:
+            kubectl apply -f k8s/pvc.yaml
+            kubectl apply -f k8s/deployment.yaml
+            kubectl apply -f k8s/service.yaml
+            kubectl rollout status deployment/piazza-deployment
+        
+        Seed the topics:
+            kubectl exec deployment/piazza-deployment -- python seed.py
+
+        Verify and access the application:
+            kubectl get pods
+            kubectl get pvc
+            kubectl get service piazza-service
+        
+        Once the external IP is assigned, the application can be accessed at:
+            Swagger: http://<EXTERNAL_IP>/docs
+            Health: http://<EXTERNAL_IP>/health - This should retunr 200 OK
+        
+        To update the app version:
+            Before doing this, the image tag in the deployment.yaml file has to be changed to version 2.0
+                kubectl apply -f k8s/deployment.yaml
+                kubectl rollout status deployment/piazza-deployment
+                kubectl get deployment piazza-deployment -o wide
+        
+        To cleanup after testing:
+            kubectl delete service piazza-service
+            kubectl delete deployment piazza-deployment
+            kubectl delete pvc piazza-pvc   -This deletes the database
+            kubectl delete secret piazza-secret
+            gcloud container clusters delete piazza-cluster --zone europe-west1-b
